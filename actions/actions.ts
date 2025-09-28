@@ -4,6 +4,7 @@ import { imageSchema, landmarkSchema, profileSchema, ValidateWithZod } from "@/u
 import { clerkClient, currentUser } from "@clerk/nextjs/server";
 import db from "@/utils/db";
 import { redirect } from "next/navigation";
+import { uploadFile } from "@/utils/supabase";
 
 const getAuthUser = async () => {
   //code body
@@ -67,21 +68,29 @@ export const CreateLandmarkAction = async (
     const rawData = Object.fromEntries(formData);
     const file = formData.get("image") as File;
     
+    // step 1 Validate data
     const validatedFile = ValidateWithZod(imageSchema,{ image:file})
     const validatedField = ValidateWithZod(landmarkSchema, rawData);
-    console.log("validated", validatedFile);
-    console.log("validated", validatedField);
-    
+    // console.log("validated", validatedFile);
+    // console.log("validated", validatedField);
 
-    // step 1 Validate data
     // step 2 Upload image to Supabase
+    const fullPath = await uploadFile(validatedFile.image)
+    console.log(fullPath);
+    
     // step 3 Inser to DB
+    await db.landmark.create({
+      data: {
+        ...validatedField,
+        image: fullPath,
+        profileId: user.id
+      }
+    })
 
-
-    return { message: "Created Landmark Successfully!!!!" };
+    // return { message: "Created Landmark Successfully!!!!" };
   } catch (error) {
     // console.log(error);
     return renderError(error);
   }
-  // redirect("/");
+  redirect("/");
 };
