@@ -94,3 +94,13 @@ export const CreateLandmarkAction = async (
   }
   redirect("/");
 };
+
+export const fetchLandmarks = async ( ) => {
+  //search query
+  const landmarks = await db.landmark.findMany({
+    orderBy : {
+      createdAt : "desc"
+    }
+  })
+  return landmarks;
+}
