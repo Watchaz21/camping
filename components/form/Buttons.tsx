@@ -1,7 +1,8 @@
 "use client";
-import { RotateCw } from "lucide-react";
+import { Heart, RotateCw } from "lucide-react";
 import { useFormStatus } from "react-dom";
 import { Button } from "../ui/button";
+import { SignInButton } from "@clerk/nextjs";
 
 type btnSize = "default" | "lg" | "sm";
 
@@ -20,14 +21,24 @@ export const SubmitButton = ({ className, size, text }: SubmitButtonProps) => {
       size={size}
       className={"${className} capitalize"}
     >
-      {pending 
-      ? <>
-          <RotateCw className="animate-spin" /> 
+      {pending ? (
+        <>
+          <RotateCw className="animate-spin" />
           <span>Please wati....</span>
-        </>   
-      :   <p>{text}</p>} 
+        </>
+      ) : (
+        <p>{text}</p>
+      )}
     </Button>
   );
 };
 
-// ? เป็นจริง : ถ้าเป็นเท็จ
+export const SignInCartButton = () => {
+  return (
+    <SignInButton mode="modal">
+      <Button size='icon' variant = 'outline'>
+        <Heart/>
+      </Button>
+    </SignInButton>
+  );
+};
